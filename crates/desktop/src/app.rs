@@ -750,7 +750,7 @@ impl EditorApp {
                         egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label)
                     });
                     if let Some(logo) = logo {
-                        let size = logo.size_vec2();
+                        let size = logo.resolution_vec2();
                         let scale = ((width - 14.0) / size.x).min(52.0 / size.y);
                         ui.painter().image(
                             logo.id(),
