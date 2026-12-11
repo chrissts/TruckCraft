@@ -51,7 +51,7 @@ fn tab_bar(
                 egui::WidgetInfo::selected(egui::Role::Tab, ui.is_enabled(), selected, tr(name))
             });
             let rect = response.rect;
-            let size = icon.size_vec2();
+            let size = icon.resolution_vec2();
             let center = egui::pos2(rect.center().x, rect.top() + PADDING + ICON_SIZE / 2.0);
             ui.painter().image(
                 icon.id(),
