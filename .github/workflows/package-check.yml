@@ -247,10 +247,93 @@ jobs:
           lipo installed/TruckCraft.app/Contents/MacOS/truckcraft -verify_arch arm64 x86_64
           installed/TruckCraft.app/Contents/MacOS/truckcraft --package-check
 
+  sign-windows:
+    name: Sign Windows executable
+    needs: run-package
+    if: inputs.draft_release && vars.SIGNPATH_ENABLED == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 75
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha256: ${{ steps.verify.outputs.sha256 }}
+    steps:
+      - name: Require the default branch and signing configuration
+        shell: pwsh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ORGANIZATION: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          if ($env:GITHUB_REF -cne "refs/heads/$env:DEFAULT_BRANCH") { throw 'Sign only from the default branch.' }
+          if (!$env:ORGANIZATION -or !$env:PROJECT -or !$env:POLICY) { throw 'Missing SignPath configuration.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: 'TruckCraft-*-Windows-x64.zip'
+          merge-multiple: true
+          skip-decompress: true
+          path: incoming
+      - name: Extract the smoke-tested executable
+        shell: python
+        run: |
+          import os, pathlib, tomllib, zipfile
+          version = tomllib.loads(pathlib.Path("Cargo.toml").read_text())["workspace"]["package"]["version"]
+          with zipfile.ZipFile(f"incoming/TruckCraft-{version.removesuffix('.0')}-Windows-x64.zip") as package:
+              pathlib.Path("TruckCraft.exe").write_bytes(package.read("truckcraft.exe"))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              print(f"EXPECTED_VERSION={version}", file=env)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: unsigned
+        with:
+          name: unsigned-windows
+          path: TruckCraft.exe
+          if-no-files-found: error
+          retention-days: 1
+      - uses: SignPath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+      - name: Verify publisher, timestamp and release version
+        id: verify
+        shell: pwsh
+        run: |
+          $file = Get-Item -LiteralPath 'signed/TruckCraft.exe'
+          $signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
+          if ($signature.Status -ne 'Valid' -or $signature.SignatureType -ne 'Authenticode' -or
+              !$signature.TimeStamperCertificate -or
+              $signature.SignerCertificate.GetNameInfo('SimpleName', $false) -cne 'SignPath Foundation') {
+              throw 'Expected a trusted, timestamped SignPath Foundation signature.'
+          }
+          $info = $file.VersionInfo
+          if ($info.ProductName -cne 'TruckCraft' -or $info.ProductVersion -cne $env:EXPECTED_VERSION -or
+              $info.FileVersion -cne $env:EXPECTED_VERSION) { throw 'Unexpected executable metadata.' }
+          $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: signed-windows
+          path: signed/TruckCraft.exe
+          if-no-files-found: error
+          retention-days: 1
+
   draft-release:
     name: Create draft release
-    if: inputs.draft_release
-    needs: run-package
+    needs: [run-package, sign-windows]
+    if: >-
+      always() && !cancelled() && inputs.draft_release && needs.run-package.result == 'success' &&
+      ((vars.SIGNPATH_ENABLED == 'true' && needs.sign-windows.result == 'success') ||
+       ((vars.SIGNPATH_ENABLED == '' || vars.SIGNPATH_ENABLED == 'false') && needs.sign-windows.result == 'skipped'))
     runs-on: ubuntu-26.04
     permissions:
       contents: write
@@ -264,18 +347,31 @@ jobs:
           merge-multiple: true
           skip-decompress: true
           path: incoming
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.sign-windows.result == 'success'
+        with:
+          name: signed-windows
+          path: signed
       - name: Draft release with verified packages
         shell: bash
         env:
+          SIGNING_RESULT: ${{ needs.sign-windows.result }}
+          SIGNED_SHA256: ${{ needs.sign-windows.outputs.sha256 }}
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
           display_version=${version%.0}
           python3 release/render-notes.py > "$RUNNER_TEMP/truckcraft-release-notes.md"
-          python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extract("truckcraft.exe", "incoming")' \
-            "incoming/TruckCraft-$display_version-Windows-x64.zip"
           mkdir release-assets
-          cp incoming/truckcraft.exe release-assets/TruckCraft.exe
+          if [[ "$SIGNING_RESULT" == success ]]; then
+            cp signed/TruckCraft.exe release-assets/TruckCraft.exe
+            [[ "$SIGNED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+            echo "$SIGNED_SHA256  release-assets/TruckCraft.exe" | sha256sum --check --strict
+          else
+            python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extract("truckcraft.exe", "incoming")' \
+              "incoming/TruckCraft-$display_version-Windows-x64.zip"
+            cp incoming/truckcraft.exe release-assets/TruckCraft.exe
+          fi
           cp incoming/TruckCraft-Fedora45-x86_64.rpm release-assets/TruckCraft.rpm
           cp incoming/TruckCraft-Ubuntu26.04-amd64.deb release-assets/TruckCraft.deb
           cp incoming/TruckCraft.pkg.tar.zst release-assets/TruckCraft.pkg.tar.zst

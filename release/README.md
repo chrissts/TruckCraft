@@ -130,6 +130,8 @@ The manual [native package workflow](../.github/workflows/package-check.yml) bui
 
 ### Sign a Windows update
 
+For SignPath Foundation releases, follow the [SignPath setup and approval steps](signpath.md) before generating update metadata.
+
 Before publishing a draft, download its final `TruckCraft.exe` and run the signer on the Windows release machine with PowerShell 7 and OpenSSL 3. Use the private key corresponding to [the public key bundled in TruckCraft](windows-update-public-key.txt). Keep the private key and a secure backup outside the repository.
 
 ```powershell
