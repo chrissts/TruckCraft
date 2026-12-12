@@ -356,6 +356,9 @@ fn show_failure(error: &io::Error) {
 }
 
 pub(crate) fn run_helper() -> Option<io::Result<()>> {
+    if crate::package_manages_updates() {
+        return None;
+    }
     let mut args = std::env::args_os().skip(1);
     if args.next().as_deref() != Some(OsStr::new(APPLY)) {
         return None;
@@ -414,6 +417,9 @@ pub(crate) struct Startup {
 
 impl Startup {
     pub(crate) fn from_args() -> Option<Self> {
+        if crate::package_manages_updates() {
+            return None;
+        }
         let mut args = std::env::args_os().skip(1);
         if args.next().as_deref() != Some(OsStr::new(CONFIRM)) {
             return None;

@@ -103,6 +103,20 @@ required for normal Gatekeeper distribution. Apply the Developer ID signature
 with the hardened runtime to the app before notarizing and stapling it, then
 re-create the ZIP with `ditto`. [Apple Developer ID guidance](https://developer.apple.com/developer-id/)
 
+## Microsoft Store (Windows x64)
+
+Run `pwsh -File release/build-msix.ps1` from the repository root with the Windows
+build prerequisites below and the Windows SDK installed. The script accepts
+`-ToolchainDirectory` for a custom GNU toolchain. It builds a fresh release ZIP,
+includes its notices and writes `dist/TruckCraft-<version>-x64.msix`. The Store
+version uses the Cargo version with a reserved fourth component of zero.
+
+Upload the unsigned MSIX to Partner Center product `9PPM7DTN44LM`. The packaged
+desktop app uses `runFullTrust` to discover and edit user-selected local and
+Steam save files and create backups. Windows manages package updates. Test the
+installed build with disposable saves and verify that GitHub update controls
+are absent before releasing it.
+
 ## Windows x64
 
 Run these commands from PowerShell with Python 3.11 or later. The wrapper uses

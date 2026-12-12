@@ -226,8 +226,10 @@ impl EditorApp {
         design::configure(&context.egui_ctx);
         let isolated = crate::isolated_launch();
         let browser = browser::Browser::new(isolated);
-        let update_consent =
-            (!isolated && browser.check_updates_on_launch().is_none()).then_some(true);
+        let update_consent = (!isolated
+            && !crate::package_manages_updates()
+            && browser.check_updates_on_launch().is_none())
+        .then_some(true);
         let activity = settings_ui::SettingsUi::new(isolated, browser.logging_enabled());
         let (tx, rx) = mpsc::channel();
         let mut app = Self {

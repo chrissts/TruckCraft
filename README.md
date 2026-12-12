@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="#downloads"><img src="https://img.shields.io/badge/Windows_x64-.exe-0078D4?style=flat-square" alt="Windows x64 executable"></a>
+  <a href="#downloads"><img src="https://img.shields.io/badge/Windows_x64-Microsoft_Store-0078D4?style=flat-square" alt="Microsoft Store for Windows x64 (recommended, coming soon)"></a>
+  <a href="#downloads"><img src="https://img.shields.io/badge/Portable_Windows-.exe-555555?style=flat-square" alt="Portable Windows x64 executable"></a>
   <a href="#downloads"><img src="https://img.shields.io/badge/Fedora-.rpm-294172?style=flat-square&amp;logo=fedora&amp;logoColor=white" alt="Fedora RPM package"></a>
   <a href="#downloads"><img src="https://img.shields.io/badge/Ubuntu_%2F_Debian-.deb-A81D33?style=flat-square&amp;logo=debian&amp;logoColor=white" alt="Ubuntu and Debian DEB package"></a>
   <a href="#downloads"><img src="https://img.shields.io/badge/Arch_%2F_CachyOS-.pkg.tar.zst-13799E?style=flat-square&amp;logo=archlinux&amp;logoColor=white" alt="Arch Linux and CachyOS pacman package"></a>
@@ -55,18 +56,22 @@
 
 ## Downloads
 
-Download TruckCraft from the [latest GitHub release](https://github.com/chrissts/TruckCraft/releases/latest).
+**Windows x64** — We recommend the Microsoft Store version because the Store handles updates for you. Until it’s available, use the portable EXE. You can find all standalone downloads in the [latest GitHub release](https://github.com/chrissts/TruckCraft/releases/latest).
 
-| Platform | Asset | How to use it |
+The **MSIX** attached to the GitHub release is the unsigned Store submission package. Windows cannot install it directly through the standard installer.
+
+| Platform | Download | How to use it |
 | --- | --- | --- |
-| Windows x64 | `TruckCraft.exe` | Run the executable. |
+| Windows x64 **(recommended)** | [**Microsoft Store**](https://apps.microsoft.com/detail/9PPM7DTN44LM) | Install from the Store once the listing is live. |
+| Windows x64 (portable) | [`TruckCraft.exe`](https://github.com/chrissts/TruckCraft/releases/latest/download/TruckCraft.exe) | Run the file directly. No installation required. |
+| Windows x64 (unsigned package) | `.msix` | For package inspection only. |
 | Fedora and Fedora-based distributions (x86-64) | `TruckCraft.rpm` | Install with `sudo dnf install ./TruckCraft.rpm`. |
 | Ubuntu, Debian, and their derivatives (x86-64) | `TruckCraft.deb` | Install with `sudo apt install ./TruckCraft.deb`. |
 | Arch Linux and CachyOS (x86-64) | `TruckCraft.pkg.tar.zst` | Install with `sudo pacman -U ./TruckCraft.pkg.tar.zst`. |
 | Linux with Flatpak (x86-64, experimental) | `TruckCraft.flatpak` | Install with `flatpak install --user ./TruckCraft.flatpak`. |
 | Portable Linux (x86-64) | `TruckCraft.AppImage` | Make it executable with `chmod +x TruckCraft.AppImage`, then run `./TruckCraft.AppImage`. |
 
-**Opening TruckCraft on Windows.** The Windows executable for v1.0.5 has no Authenticode signature. See the [Code signing policy](#code-signing-policy). Windows may show **Unknown publisher** or Microsoft Defender SmartScreen’s **Windows protected your PC** prompt. If an antivirus product flags the file, leave it blocked. Please report the TruckCraft version, download URL, antivirus product and exact detection name. Include the SHA-256 if the security report provides it. Redact personal paths and never restore a quarantined file to collect these details. [How SmartScreen works](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+**Opening the portable EXE.** The standalone Windows executable for v1.0.6 has no Authenticode signature. See the [Code signing policy](#code-signing-policy). Windows may show **Unknown publisher** or Microsoft Defender SmartScreen’s **Windows protected your PC** prompt. If an antivirus product flags the file, leave it blocked. Please report the TruckCraft version, download URL, antivirus product and exact detection name. Include the SHA-256 if the security report provides it. Redact personal paths and never restore a quarantined file to collect these details. [How SmartScreen works](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
 **macOS developers wanted.** The opt-in universal build passes automated smoke tests on Apple Silicon and Intel runners. We’re looking for developers who can test it on real Macs and report what they find. [macOS test builds](https://github.com/chrissts/TruckCraft/actions/workflows/package-check.yml) · [Share test results](https://github.com/chrissts/TruckCraft/issues)
 
@@ -91,7 +96,7 @@ ATS needs an installed starter truck model. TruckCraft checks for the free Kenwo
 3. **Edit, then apply.** For example, open **Company**, enter a balance and click **Apply balance**. Undo and Redo now cover that edit. If any fields still need applying, apply them or choose **Revert unapplied inputs** to enable saving.
 4. **Choose Save changes**, then load the edited save in the game. TruckCraft takes a recovery snapshot before replacing files. If a file changed outside the editor, reload it first.
 
-On Windows, launch `truckcraft.exe` from the application folder. For a source checkout or a native Linux or macOS package, see [Build from source](#build-from-source).
+On Windows, open the Store version from the Start menu or run the portable `TruckCraft.exe` directly. For a source checkout or a native Linux or macOS package, see [Build from source](#build-from-source).
 
 ## Features
 
@@ -222,7 +227,11 @@ for syntax, whitespace, merge markers, and private keys. Rust changes also run
 Use a Conventional Commits-style pull request title such as
 `docs: add a support badge to the README`.
 
-TruckCraft asks before enabling automatic update checks. **Check for updates at launch** is ticked by default and takes effect when you select **Continue**. When enabled, TruckCraft contacts GitHub in the background at launch and shows a dialog if a newer version is available. Change your choice in Settings or select **Check for updates** beside Settings to check manually. On Windows, download a verified update and choose **Install and restart** once pending save edits are resolved. On Linux, use your package manager after [setting up the repository](#linux-updates), or open the release and download the matching package. The dialog also links to macOS test builds and to manual downloads for Windows releases without verified update metadata.
+## Updates
+
+The Microsoft Store manages updates for the Store version. This version skips GitHub update checks.
+
+The portable Windows, Linux and macOS versions ask before enabling automatic update checks. **Check for updates at launch** is ticked by default and takes effect when you select **Continue**. When enabled, TruckCraft contacts GitHub in the background at launch and shows a dialog if a newer version is available. Change your choice in Settings or select **Check for updates** beside Settings to check manually. On portable Windows builds, download a verified update and choose **Install and restart** once pending save edits are resolved. On Linux, use your package manager after [setting up the repository](#linux-updates), or open the release and download the matching package. The dialog also links to macOS test builds and to manual downloads for Windows releases without verified update metadata.
 
 ## Linux updates
 
@@ -304,15 +313,15 @@ copy first without the `--delete-data` option, then install the repository build
 
 ## Compatibility and verification
 
-TruckCraft 1.0.5 targets **ETS2 1.62.x**, **ATS 1.62.x** and **save format 105**. About shows the loaded save’s actual format. Game updates, DLC, maps and mods can affect compatibility. Advanced vehicle parts, game-definition catalogs and some translations are incomplete.
+TruckCraft 1.0.6 targets **ETS2 1.62.x**, **ATS 1.62.x** and **save format 105**. About shows the loaded save’s actual format. Game updates, DLC, maps and mods can affect compatibility. Advanced vehicle parts, game-definition catalogs and some translations are incomplete.
 
 The [desktop test workflow](.github/workflows/desktop-tests.yml) runs the workspace suite on Windows and Ubuntu for pull requests or a manual run. Pull requests that only change Markdown files run pre-commit and skip the workspace suite. In-game loading and a standalone run on a clean Windows installation remain release checks. See the [contributor checks](AGENTS.md#release-validation).
 
 ## Code signing policy
 
-TruckCraft uses signed update metadata to verify Windows update downloads. An Authenticode signature identifies the executable’s publisher to Windows.
+The portable Windows version uses signed update metadata to verify downloads from GitHub. An Authenticode signature identifies the executable’s publisher to Windows.
 
-**Privacy policy.** TruckCraft processes saves locally. Update checks contact GitHub when you select **Check for updates** or enable checks at launch. You can turn automatic checks off in Settings. GitHub receives your IP address and the TruckCraft version in the update request. If you choose to download a Windows update, TruckCraft fetches the executable from GitHub. These requests do not include saves or profile data. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+**Privacy policy.** TruckCraft processes saves locally. Outside the Store version, update checks contact GitHub when you select **Check for updates** or enable checks at launch. You can turn automatic checks off in Settings. GitHub receives your IP address and the TruckCraft version in the update request. If you choose to download a Windows update, TruckCraft fetches the executable from GitHub. These requests do not include saves or profile data. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Support and attribution
 

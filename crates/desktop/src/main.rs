@@ -13,6 +13,27 @@ fn display_version() -> &'static str {
     version.strip_suffix(".0").unwrap_or(version)
 }
 
+// Windows manages updates for installed MSIX packages. Only an explicit
+// "no package" result permits the standalone GitHub updater.
+#[cfg(windows)]
+fn package_manages_updates() -> bool {
+    use windows_sys::Win32::{
+        Foundation::APPMODEL_ERROR_NO_PACKAGE, Storage::Packaging::Appx::GetCurrentPackageFullName,
+    };
+    static PACKAGED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *PACKAGED.get_or_init(|| {
+        let mut length = 0;
+        // A zero-length query takes a writable length and a null output buffer.
+        let result = unsafe { GetCurrentPackageFullName(&mut length, std::ptr::null_mut()) };
+        result != APPMODEL_ERROR_NO_PACKAGE
+    })
+}
+
+#[cfg(not(windows))]
+fn package_manages_updates() -> bool {
+    false
+}
+
 fn isolated_launch() -> bool {
     std::env::args_os().any(|arg| arg == "--isolated" || arg == "--package-check")
 }

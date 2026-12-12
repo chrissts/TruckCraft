@@ -86,7 +86,7 @@ impl EditorApp {
                     }
                 }
                 ui.hyperlink_to(tr("Want another language? Submit a translation PR."), format!("{GITHUB}/blob/main/AGENTS.md#add-a-language"));
-                if !self.isolated {
+                if !self.isolated && !crate::package_manages_updates() {
                     ui.separator();
                     ui.heading(tr("Automatic update checks"));
                     let mut enabled=self.browser.check_updates_on_launch().unwrap_or(false);
