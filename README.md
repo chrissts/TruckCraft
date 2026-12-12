@@ -310,9 +310,7 @@ The [desktop test workflow](.github/workflows/desktop-tests.yml) runs the worksp
 
 ## Code signing policy
 
-TruckCraft is preparing to use [SignPath Foundation](https://signpath.org/) for Windows releases. Project approval is pending. The existing update signature lets TruckCraft verify a download against its release metadata. Windows checks a separate Authenticode signature to identify the publisher.
-
-Under the proposed policy, [@chrissts](https://github.com/chrissts) is the maintainer, reviewer and signing approver. The maintainer reviews external contributions and manually approves each signing request for a Windows executable built from reviewed source by GitHub Actions.
+TruckCraft uses signed update metadata to verify Windows update downloads. An Authenticode signature identifies the executable’s publisher to Windows.
 
 **Privacy policy.** TruckCraft processes saves locally. Update checks contact GitHub when you select **Check for updates** or enable checks at launch. You can turn automatic checks off in Settings. GitHub receives your IP address and the TruckCraft version in the update request. If you choose to download a Windows update, TruckCraft fetches the executable from GitHub. These requests do not include saves or profile data. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
