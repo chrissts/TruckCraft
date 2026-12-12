@@ -107,24 +107,26 @@ impl EditorApp {
                         {
                             self.activity.open = true;
                         }
-                        let checking_manually =
-                            self.checking_release == Some(updates::CheckOrigin::Manual);
-                        if ui
-                            .add_enabled(
-                                !checking_manually,
-                                egui::Button::new(
-                                    RichText::new(tr(if checking_manually {
-                                        "Checking for updates…"
-                                    } else {
-                                        "Check for updates"
-                                    }))
-                                    .color(WHITE),
+                        if !crate::package_manages_updates() {
+                            let checking_manually =
+                                self.checking_release == Some(updates::CheckOrigin::Manual);
+                            if ui
+                                .add_enabled(
+                                    !checking_manually,
+                                    egui::Button::new(
+                                        RichText::new(tr(if checking_manually {
+                                            "Checking for updates…"
+                                        } else {
+                                            "Check for updates"
+                                        }))
+                                        .color(WHITE),
+                                    )
+                                    .fill(Color32::from_rgb(37, 60, 81)),
                                 )
-                                .fill(Color32::from_rgb(37, 60, 81)),
-                            )
-                            .clicked()
-                        {
-                            self.check_release(ui.ctx());
+                                .clicked()
+                            {
+                                self.check_release(ui.ctx());
+                            }
                         }
                         ui.label(
                             RichText::new(display_version())

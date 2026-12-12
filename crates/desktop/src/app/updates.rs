@@ -212,6 +212,9 @@ impl EditorApp {
     }
 
     fn start_release_check(&mut self, ctx: &egui::Context, origin: CheckOrigin) {
+        if crate::package_manages_updates() {
+            return;
+        }
         if let Some(pending_origin) = &mut self.checking_release {
             if origin == CheckOrigin::Manual {
                 *pending_origin = origin;
