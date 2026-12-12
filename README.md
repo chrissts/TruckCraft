@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#downloads"><img src="https://img.shields.io/badge/Windows_x64-Microsoft_Store-0078D4?style=flat-square" alt="Microsoft Store for Windows x64 (recommended, coming soon)"></a>
+  <a href="#downloads"><img src="https://img.shields.io/badge/Windows_x64-Microsoft_Store_pending-0078D4?style=flat-square" alt="Microsoft Store for Windows x64 (recommended, coming soon)"></a>
   <a href="#downloads"><img src="https://img.shields.io/badge/Portable_Windows-.exe-555555?style=flat-square" alt="Portable Windows x64 executable"></a>
   <a href="#downloads"><img src="https://img.shields.io/badge/Fedora-.rpm-294172?style=flat-square&amp;logo=fedora&amp;logoColor=white" alt="Fedora RPM package"></a>
   <a href="#downloads"><img src="https://img.shields.io/badge/Ubuntu_%2F_Debian-.deb-A81D33?style=flat-square&amp;logo=debian&amp;logoColor=white" alt="Ubuntu and Debian DEB package"></a>
@@ -56,13 +56,13 @@
 
 ## Downloads
 
-**Windows x64** — We recommend the Microsoft Store version because the Store handles updates for you. Until it’s available, use the portable EXE. You can find all standalone downloads in the [latest GitHub release](https://github.com/chrissts/TruckCraft/releases/latest).
+**Windows x64 — Microsoft Store publication is pending.** We recommend the Store version once it’s available because the Store handles updates for you. For now, use the portable EXE. You can find all standalone downloads in the [latest GitHub release](https://github.com/chrissts/TruckCraft/releases/latest).
 
 The **MSIX** attached to the GitHub release is the unsigned Store submission package. Windows cannot install it directly through the standard installer.
 
 | Platform | Download | How to use it |
 | --- | --- | --- |
-| Windows x64 **(recommended)** | [**Microsoft Store**](https://apps.microsoft.com/detail/9PPM7DTN44LM) | Install from the Store once the listing is live. |
+| Windows x64 **(recommended)** | **Microsoft Store** | Awaiting publication. |
 | Windows x64 (portable) | [`TruckCraft.exe`](https://github.com/chrissts/TruckCraft/releases/latest/download/TruckCraft.exe) | Run the file directly. No installation required. |
 | Windows x64 (unsigned package) | `.msix` | For package inspection only. |
 | Fedora and Fedora-based distributions (x86-64) | `TruckCraft.rpm` | Install with `sudo dnf install ./TruckCraft.rpm`. |
