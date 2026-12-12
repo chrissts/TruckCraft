@@ -66,7 +66,7 @@ Download TruckCraft from the [latest GitHub release](https://github.com/chrissts
 | Linux with Flatpak (x86-64, experimental) | `TruckCraft.flatpak` | Install with `flatpak install --user ./TruckCraft.flatpak`. |
 | Portable Linux (x86-64) | `TruckCraft.AppImage` | Make it executable with `chmod +x TruckCraft.AppImage`, then run `./TruckCraft.AppImage`. |
 
-**Opening TruckCraft on Windows.** I don’t have a Windows code-signing certificate, so `TruckCraft.exe` is unsigned. Windows may show **Unknown publisher** or Microsoft Defender SmartScreen’s **Windows protected your PC** prompt. If you downloaded the executable from the official release linked above and choose to run it, select **More info → Run anyway** when SmartScreen offers that option. If Defender reports a specific threat or quarantines the file, leave it blocked. [How SmartScreen works](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+**Opening TruckCraft on Windows.** The Windows executable for v1.0.5 has no Authenticode signature. See the [Code signing policy](#code-signing-policy). Windows may show **Unknown publisher** or Microsoft Defender SmartScreen’s **Windows protected your PC** prompt. If an antivirus product flags the file, leave it blocked. Please report the TruckCraft version, download URL, antivirus product and exact detection name. Include the SHA-256 if the security report provides it. Redact personal paths and never restore a quarantined file to collect these details. [How SmartScreen works](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
 **macOS developers wanted.** The opt-in universal build passes automated smoke tests on Apple Silicon and Intel runners. We’re looking for developers who can test it on real Macs and report what they find. [macOS test builds](https://github.com/chrissts/TruckCraft/actions/workflows/package-check.yml) · [Share test results](https://github.com/chrissts/TruckCraft/issues)
 
@@ -307,6 +307,14 @@ copy first without the `--delete-data` option, then install the repository build
 TruckCraft 1.0.5 targets **ETS2 1.62.x**, **ATS 1.62.x** and **save format 105**. About shows the loaded save’s actual format. Game updates, DLC, maps and mods can affect compatibility. Advanced vehicle parts, game-definition catalogs and some translations are incomplete.
 
 The [desktop test workflow](.github/workflows/desktop-tests.yml) runs the workspace suite on Windows and Ubuntu for pull requests or a manual run. Pull requests that only change Markdown files run pre-commit and skip the workspace suite. In-game loading and a standalone run on a clean Windows installation remain release checks. See the [contributor checks](AGENTS.md#release-validation).
+
+## Code signing policy
+
+TruckCraft is preparing to use [SignPath Foundation](https://signpath.org/) for Windows releases. Project approval is pending. The existing update signature lets TruckCraft verify a download against its release metadata. Windows checks a separate Authenticode signature to identify the publisher.
+
+Under the proposed policy, [@chrissts](https://github.com/chrissts) is the maintainer, reviewer and signing approver. The maintainer reviews external contributions and manually approves each signing request for a Windows executable built from reviewed source by GitHub Actions.
+
+**Privacy policy.** TruckCraft processes saves locally. Update checks contact GitHub when you select **Check for updates** or enable checks at launch. You can turn automatic checks off in Settings. GitHub receives your IP address and the TruckCraft version in the update request. If you choose to download a Windows update, TruckCraft fetches the executable from GitHub. These requests do not include saves or profile data. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Support and attribution
 
