@@ -8,6 +8,8 @@ TruckCraft edits local Euro Truck Simulator 2 and American Truck Simulator saves
 
 ## Downloads
 
+[Code signing policy]($repository#code-signing-policy)
+
 | Platform | File | How to open it |
 | --- | --- | --- |
 | Windows x64 | `TruckCraft.exe` | Run the executable. |
