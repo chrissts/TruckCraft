@@ -1,0 +1,38 @@
+name: Merge tested Dependabot updates
+
+on:
+  workflow_run:
+    workflows: ["Desktop tests"]
+    types: [completed]
+    branches: ["dependabot/**"]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Use only GitHub metadata. Never check out PR code in this privileged job.
+      - name: Request auto-merge for the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          [[ -n "$PR" ]] || exit 0
+          eligible_sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '
+            select(.user.login == "dependabot[bot]" and
+                   .head.repo.full_name == .base.repo.full_name and
+                   .base.ref == "main" and .state == "open" and
+                   (.draft | not) and .auto_merge == null) | .head.sha
+          ')
+          [[ "$eligible_sha" == "$TESTED_SHA" ]] || exit 0
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --merge --match-head-commit "$TESTED_SHA"
