@@ -8,13 +8,13 @@ TruckCraft edits local Euro Truck Simulator 2 and American Truck Simulator saves
 
 ## Downloads
 
-**Windows x64 — Microsoft Store publication is pending.** We recommend the Store version once it’s available because the Store handles updates for you. For now, use the portable EXE in the **Assets** section below. [Code signing policy]($repository#code-signing-policy)
+**Windows x64** — We recommend [installing TruckCraft from the Microsoft Store](https://apps.microsoft.com/detail/9PPM7DTN44LM). The Store handles updates for you. You can also download the portable EXE in the **Assets** section below. [Code signing policy]($repository#code-signing-policy)
 
 The **MSIX** attached to the GitHub release is the unsigned Store submission package. Windows cannot install it directly through the standard installer.
 
 | Platform | Download | How to use it |
 | --- | --- | --- |
-| Windows x64 **(recommended)** | **Microsoft Store** | Awaiting publication. |
+| Windows x64 **(recommended)** | [**Microsoft Store**](https://apps.microsoft.com/detail/9PPM7DTN44LM) | Install TruckCraft and open it from the Start menu. |
 | Windows x64 (portable) | `TruckCraft.exe` | Run the file directly. No installation required. |
 | Windows x64 (unsigned package) | `TruckCraft-${version}-x64.msix` | For package inspection only. |
 | Fedora and Fedora-based distributions (x86-64) | `TruckCraft.rpm` | Install with `sudo dnf install ./TruckCraft.rpm`. |
